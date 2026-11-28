@@ -471,8 +471,14 @@ async function route(request,env,ctx){
   return env.ASSETS?env.ASSETS.fetch(request):new Response('Not found',{status:404});
 }
 
+const COMING_SOON_HTML = "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"theme-color\" content=\"#080808\"><meta name=\"description\" content=\"@ayushkwh is cooking something. Stay tuned.\"><title>@ayushkwh is cooking something...</title><style>\n*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:#080808;color:#f5f5f5;font-family:system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;text-align:center}main{padding:32px 24px;animation:reveal .7s ease both}h1{font-size:clamp(24px,5.4vw,54px);line-height:1.18;letter-spacing:-.05em;font-weight:650;margin:0}h1 a{color:inherit;text-decoration:none}h1 a:hover{text-decoration:underline;text-underline-offset:.13em}p{color:#777;font-size:12px;letter-spacing:.22em;margin:22px 0 0;text-transform:uppercase}footer{position:fixed;bottom:max(20px,env(safe-area-inset-bottom));left:0;right:0;display:flex;flex-wrap:wrap;justify-content:center;gap:14px;padding:0 16px;font-size:11px}footer a{color:#777;text-decoration:none}footer a:hover{color:#fff}a:focus-visible{outline:2px solid #aaa;outline-offset:5px}@keyframes reveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){main{animation:none}}\n</style></head><body><main><h1><a href=\"https://x.com/ayushkwh\" target=\"_blank\" rel=\"noopener noreferrer\">@ayushkwh</a> is cooking something...</h1><p>Stay tuned</p></main><footer><a href=\"/?sponsor=1\">Existing sponsor access</a><a href=\"/privacy.html\">Privacy</a><a href=\"/terms.html\">Terms</a><a href=\"/refund-policy.html\">Refund policy</a></footer></body></html>";
+
 export default{
   async fetch(request,env,ctx){
+    const url = new URL(request.url);
+    if (["GET", "HEAD"].includes(request.method) && ["/", "/index.html"].includes(url.pathname) && !url.searchParams.has("sponsor") && !url.searchParams.has("payment")) {
+      return new Response(request.method === "HEAD" ? null : COMING_SOON_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+    }
     try{
       await ensureFreshLaunchReset(env);
       return await route(request,env,ctx);
